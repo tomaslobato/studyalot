@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Study hours</title>
+<meta name="claude:search" content="A study time tracker with a count-up timer, a daily hour goal, a streak and a GitHub-style yearly heatmap. You can pause, finish the day or subtract minutes. Data is saved in your browser. Gray and orange design, in Spanish or English.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e6e6e8;--card:#fff;--ink:#2a2b2f;--mute:#66676e;--line:#d8d8dc;--blue:#bd4c05;--on:#fff;--gold:#f97316;--g1:#fdba80;--g3:#a83a00;--e:#ececef;--l1:#cfcfd4;--l2:#a4a5ad;--l3:#73747c;
+box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--g1:#9a4a17;--g3:#ffbe7a;--bg:#161618;--card:#222225;--ink:#f0f0f2;--mute:#a8a9b0;--line:#3d3e43;--blue:#ff8a33;--on:#1a1a1c;--gold:#ff7a1a;--e:#2f3034;--l1:#494a50;--l2:#66676e;--l3:#8b8c94}}
+:root[data-theme=dark]{color-scheme:dark;--g1:#9a4a17;--g3:#ffbe7a;--bg:#161618;--card:#222225;--ink:#f0f0f2;--mute:#a8a9b0;--line:#3d3e43;--blue:#ff8a33;--on:#1a1a1c;--gold:#ff7a1a;--e:#2f3034;--l1:#494a50;--l2:#66676e;--l3:#8b8c94}
+*{box-sizing:border-box;margin:0}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{min-height:100%;display:grid;place-items:center;padding:24px 16px;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);width:100%;max-width:1100px;background:var(--card);border-radius:28px;overflow:hidden}
+section{padding:36px 32px;min-width:0;display:flex;flex-direction:column;gap:22px}
+section+section{border-left:1px solid var(--line)}
+h1,h2{font-size:1.35rem;font-weight:600}
+.dial{position:relative;width:min(100%,320px);margin:0 auto}
+[hidden]{display:none!important}
+.fix{display:flex;flex-direction:column;gap:6px;padding:14px;border-radius:16px;background:var(--e);text-align:center}.fix .row{justify-content:center;gap:8px}.fix button{background:var(--card)}
+.dial svg{display:block;width:100%}
+.dial line{stroke:var(--line);stroke-width:3;stroke-linecap:round}
+.dial line.on{stroke:var(--blue)}
+.dial div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+#time{font-size:3.5rem;font-weight:600;line-height:1.1}
+small,.mute{color:var(--mute);font-size:.9rem}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover{border-color:var(--blue)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.main button{flex:1;padding:15px;font-weight:600}
+#go{background:var(--blue);border-color:var(--blue);color:var(--on);flex:1.4;padding:21px 16px;font-size:1.25rem}
+.row.main{align-items:stretch}
+.bar{display:flex;gap:4px;margin-top:6px}
+.bar i{flex:1;height:10px;border-radius:5px;background:var(--e)}
+.bar i.on{background:var(--gold)}
+.between{justify-content:space-between}
+.sub button{padding:6px 12px}
+#note{min-height:1.5em;text-align:center}
+#note button{padding:0 10px;margin-left:8px}
+.stats{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;row-gap:10px;align-items:center}
+.stats b{font-size:1.5rem;font-weight:600;line-height:1.2}
+.stats>div:not(.streak){display:flex;gap:8px;align-items:center}.stats>div:not(.streak)::before{color:var(--gold);font-size:1.2rem}
+.stats .streak{grid-row:1/4;text-align:center}.stats .streak b{display:flex;justify-content:center;align-items:center;gap:6px;font-size:4rem;color:var(--gold)}.stats .streak b.off{color:var(--mute)}
+#go::before,#end::before,.streak b::before,.stats>div:not(.streak)::before,[data-t=goalLbl]::before,[data-t=left]::before{content:"";display:inline-block;width:1em;height:1em;flex:none;vertical-align:-.14em;background-color:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+[data-t=goalLbl]::before,[data-t=left]::before{margin-right:6px}
+#go{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M7 4l13 8-13 8z'/></svg>")}
+#go.pause{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 4h4v16H6zM14 4h4v16h-4z'/></svg>")}
+#end{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/></svg>")}
+.streak b{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M13 1c1 5-3 6-3 10-1 0-2-1-2-3-2 2-4 4-4 7a8 8 0 0 0 16 0c0-6-5-8-7-14zm-1 20a3 3 0 0 1-3-3c0-2 3-5 3-5s3 3 3 5a3 3 0 0 1-3 3z'/></svg>")}
+.stats>div:nth-child(2){--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M6 3h12v2h3v3a4 4 0 0 1-4 4 6 6 0 0 1-4 4v3h4v2H7v-2h4v-3a6 6 0 0 1-4-4 4 4 0 0 1-4-4V5h3z'/></svg>")}
+.stats>div:nth-child(3){--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M7 2h2v2h6V2h2v2h4v18H3V4h4zM5 10v10h14V10z'/></svg>")}
+.stats>div:nth-child(4),[data-t=left]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 10.4l4 2.3-1 1.7-5-2.9V6h2z'/></svg>")}
+[data-t=goalLbl]{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'/></svg>")}
+.heat{display:flex;gap:8px}
+.days{display:grid;grid-template-rows:repeat(7,18px);gap:4px;padding-top:24px;font-size:.75rem;line-height:18px;color:var(--mute)}
+#scroll{overflow-x:auto;padding:3px 3px 10px;min-width:0}
+#months,#grid{display:grid;grid-auto-flow:column;grid-auto-columns:18px;gap:4px}
+#months{height:21px;font-size:.75rem;color:var(--mute);white-space:nowrap}
+#grid{grid-template-rows:repeat(7,18px);width:max-content}
+.c{width:18px;height:18px;padding:0;border:0;border-radius:5px;background:var(--e)}
+.l1{background:var(--l1)}.l2{background:var(--l2)}.l3{background:var(--l3)}.l4{background:var(--g1)}.l5{background:var(--gold)}.l6{background:var(--g3)}.c.rec{box-shadow:inset 0 0 0 3px var(--gold)}.c.rec.sel{box-shadow:inset 0 0 0 3px var(--gold),0 0 0 2px var(--ink)}#debt{padding:14px 16px;border:1px dashed var(--gold);border-radius:14px}
+.c.sel{box-shadow:0 0 0 2px var(--ink)}
+.legend{gap:6px}.legend .c{display:inline-block;width:14px;height:14px}
+#detail{padding-top:18px;border-top:1px solid var(--line)}
+.lang{gap:4px}.lang button{padding:4px 10px;font-size:.85rem}.lang [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on)}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr);max-width:540px}section{padding:28px 20px}section+section{border-left:0;border-top:1px solid var(--line)}}
+body{height:100%;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px}
+main{flex:none}
+section{padding:20px 24px;gap:12px;justify-content:center}
+.dial{width:min(100%,300px,34vh)}#time{font-size:min(3.2rem,6.5vh)}
+#go{padding:14px 16px}.row.main button{padding:12px}
+.fix{padding:10px;gap:4px}#debt{padding:10px 14px}#note:empty{display:none}
+:root{--c:18px}
+.days,#grid{grid-template-rows:repeat(7,var(--c))}#months,#grid{grid-auto-columns:var(--c)}.days{line-height:var(--c)}.c{width:var(--c);height:var(--c)}
+#scroll{flex:1;overflow:hidden;padding:3px}
+@media (max-width:820px){:root{--c:14px}section{padding:12px 14px;gap:8px}.dial{width:min(100%,22vh)}#time{font-size:min(2.2rem,4.5vh)}#next,h2{display:none}.stats .streak b{font-size:2.8rem}.stats b{font-size:1.15rem}.stats{row-gap:2px}button{padding:6px 10px}#go{padding:10px;font-size:1.1rem}.row.main button{padding:10px}.legend{font-size:.75rem}}
+@media (min-width:821px){section+section{justify-content:flex-start}}
+@media (max-width:820px){.fix{align-self:center;max-width:100%;padding:6px 8px;gap:4px;border-radius:12px;font-size:.8rem}.fix small{display:none}.fix .sub{flex-wrap:nowrap;gap:5px}.fix .sub button{padding:5px 9px;border-radius:8px;white-space:nowrap}#custom input{padding:4px 8px!important;width:90px!important}#custom button{padding:4px 9px}}
+@media (max-width:820px){section:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center}section:first-child>*{grid-column:1/-1}section:first-child>.dial{grid-area:2/1;width:min(44vw,22vh)}section:first-child>.meta{grid-area:2/2;align-self:center;text-align:center;font-size:.9rem}.meta .between{flex-direction:column;justify-content:center;gap:8px}.meta .between>.row{justify-content:center;gap:8px}.meta [data-t=goalLbl]{flex-basis:100%}.meta .bar{margin-top:10px}}
+@media (max-width:820px){.stats{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:6px;align-items:stretch}.stats>div{background:var(--e);border-radius:12px}.stats .streak{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6px;line-height:1.2}.stats .streak b{font-size:2.5rem}.stats>div:not(.streak){padding:5px 10px}.stats>div:not(.streak) b{font-size:1.1rem;min-width:2.2ch;text-align:right}.stats>div:not(.streak)::before{font-size:1rem}.stats small{font-size:.75rem;line-height:1.2}}
+section:first-child>.fix{order:1}section:first-child>#note{order:2}section:first-child>.meta{order:3}
+section:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start}section:first-child>*{grid-column:1/-1}section:first-child>.dial{grid-area:2/1;width:min(230px,32vh,20vw)}section:first-child>.meta{grid-area:2/2;align-self:center;text-align:center}
+#time{font-size:min(2.6rem,5.5vh,4.5vw)}#next{max-width:150px;margin:0 auto}
+.meta .between{flex-direction:column;justify-content:center;gap:8px}.meta .between>.row{justify-content:center;gap:8px}.meta [data-t=goalLbl]{flex-basis:100%}.meta .bar{margin-top:10px}
+section:first-child.running>.dial{grid-area:2/1/3/-1;width:min(100%,300px,34vh)}.running #time{font-size:min(3.2rem,6.5vh)}
+@media (max-width:820px){section:first-child>.dial{width:min(44vw,22vh)}#time,.running #time{font-size:min(2.2rem,4.5vh,9vw)}section:first-child.running>.dial{width:min(70vw,24vh)}}
+section:first-child{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}section:first-child:not(.running)>.dial{width:min(100%,34vh)}section:first-child:not(.running) #time{font-size:min(2.2rem,5vh,8vw)}#next{max-width:130px;font-size:.8rem;line-height:1.3}
+section:first-child{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}section:first-child:not(.running) #time{font-size:min(2.4rem,5.5vh,9vw)}
+section:first-child>.dial,section:first-child:not(.running)>.dial{grid-area:auto;grid-column:1/-1;width:min(100%,300px,34vh)}section:first-child:not(.running) #time{font-size:min(3.2rem,6.5vh)}
+#open{justify-self:center;gap:0;padding:7px 16px}
+dialog{margin:auto;padding:0;border:0;border-radius:20px;width:min(320px,calc(100% - 32px));background:var(--card);color:var(--ink);text-align:center}dialog::backdrop{background:rgba(0,0,0,.55)}dialog .meta{padding:24px}#goal{font-size:2rem;min-width:3ch}#close{width:100%;margin-top:18px;background:var(--blue);border-color:var(--blue);color:var(--on)}
+@media (max-width:820px){section:first-child>.dial,section:first-child:not(.running)>.dial{width:min(70vw,26vh)}section:first-child:not(.running) #time{font-size:min(2.4rem,4.8vh,10vw)}}
+#close2{width:100%;margin-top:18px;background:var(--blue);border-color:var(--blue);color:var(--on)}#info p{margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<section aria-label="Timer">
+  <div class="row between"><div><h1 data-t="today"></h1><span class="mute" id="date"></span></div><div class="row lang" role="group" aria-label="Idioma / Language"><button data-lang="es">ES</button><button data-lang="en">EN</button></div></div>
+  <div class="dial"><svg viewBox="0 0 200 200" aria-hidden="true" id="ticks"></svg>
+    <div><small id="dgoal" hidden></small><span id="time">0:00:00</span></div></div>
+  <div class="fix"><b data-t="left"></b>
+    <div class="row sub"><button data-m="5">−5 min</button><button data-m="15">−15 min</button><button data-m="30">−30 min</button><button data-m="0" data-t="other"></button></div>
+    <div class="row" id="custom" hidden><input id="mins" type="number" min="1" inputmode="numeric" style="font:inherit;width:120px;padding:9px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)"><button id="apply" data-t="apply"></button></div></div>
+  <button id="open" data-t="goalLbl" aria-haspopup="dialog"></button>
+  <div class="row main"><button id="go"></button><button id="end" data-t="finish"></button></div>
+  <p class="mute" id="note" role="status"></p>
+  <dialog id="dlg"><div class="meta"><div class="row between"><span id="prog"></span>
+    <span class="row"><span data-t="goalLbl"></span> <button id="less">−</button><b id="goal"></b><button id="more">+</button></span></div>
+    <div class="bar" id="bar"></div><button id="close" data-t="ok"></button></div></dialog>
+</section>
+<section aria-label="Study history">
+  <h2 data-t="history"></h2>
+  <div class="stats">
+    <button class="streak" id="why" aria-haspopup="dialog"><b id="streak"></b></button>
+    <div><b id="best"></b><small data-t="best"></small></div>
+    <div><b id="week"></b><small data-t="week"></small></div>
+    <div><b id="total"></b><small data-t="total"></small></div>
+  </div>
+  <dialog id="info"><div class="meta"><b data-t="howT"></b><p data-t="how"></p><button id="close2" data-t="ok"></button></div></dialog>
+  <div id="debt" hidden></div>
+  <div class="heat"><div class="days"><span data-t="mon"></span><span></span><span data-t="wed"></span><span></span><span data-t="fri"></span></div>
+    <div id="scroll"><div id="months"></div><div id="grid"></div></div></div>
+  <div class="row legend mute"><span data-t="lessL"></span> <i class="c"></i><i class="c l1"></i><i class="c l2"></i><i class="c l3"></i> <span data-t="moreL"></span> <i class="c l4" style="margin-left:12px"></i><i class="c l5"></i><i class="c l6"></i> <span data-t="met"></span> <i class="c rec" style="margin-left:12px"></i> <span data-t="recd"></span></div>
+  
+  
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),H=3600000,KEY='study-hours-v1';
+let S={goal:4,days:{},goals:{},since:null,done:null,lang:'es'},sel=null,sig='',canSave=true;
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const shift=(k,n)=>{const[y,m,d]=k.split('-');return key(new Date(+y,+m-1,+d+n))};
+const date=k=>new Date(k+'T12:00');
+const today=()=>key(new Date());
+const hrs=k=>Math.floor((S.days[k]||0)/H);
+const met=k=>hrs(k)>=(S.goals[k]||S.goal);
+const L={
+es:{howT:'Cómo funciona la racha',how:'Suma 1 por cada día seguido en que cumples tu meta. Si fallas un día, puedes recuperarlo con horas extra en los 7 días siguientes.',ok:'Listo',title:'Horas de estudio',today:'Hoy',history:'Tus horas de estudio',finish:'Terminar por hoy',start:'Empezar a estudiar',pause:'Pausar',resume:'Reanudar',hour:'hora',minute:'minuto',next:'Próxima hora en ',goalLbl:'Meta diaria',goalMet:'Meta cumplida: ',of:' de ',left:'¿Olvidaste pausar?',hint:'Resta los minutos que no estudiaste.',other:'Otro',minPh:'Minutos',apply:'Restar minutos',streak:'días de racha cumpliendo la meta',best:'mejor racha',week:'horas esta semana',total:'horas en total',mon:'lun',wed:'mié',fri:'vie',lessL:'Menos',moreL:'Más',met:'Meta cumplida, +1 h, +2 h',recd:'Recuperado',makeup:'Recupera tus días',missing:'por recuperar: ',rule:'Cada hora extra sobre tu meta paga una hora pendiente de los últimos 7 días.',foot:'Solo cuentan las horas completas. Se guarda en este navegador.',full:'Horas completas: ',studied:'Minutos estudiados: ',goalIs:'Meta: ',paused:'En pausa.',done:'Listo por hoy. Horas registradas: ',nice:'¡Buen trabajo!',nothing:'Todavía no hay tiempo para restar.',removed:'Minutos restados: ',restored:'Minutos recuperados.',undo:'Deshacer',enter:'Escribe cuántos minutos restar.',logged:'Hora registrada: ',blocked:'Este navegador bloquea el almacenamiento, así que tu tiempo no se guardará.',finished:'Ya terminaste por hoy. Reanuda si quieres estudiar más.',lower:'Bajar meta',raise:'Subir meta',timer:'Cronómetro',histAria:'Historial de estudio'},
+en:{howT:'How the streak works',how:'It adds 1 for each day in a row you meet your goal. If you miss a day, you can make it up with extra hours within the next 7 days.',ok:'Done',title:'Study hours',today:'Today',history:'Your study hours',finish:'Finish for today',start:'Start studying',pause:'Pause',resume:'Resume',hour:'hour',minute:'minute',next:'Next hour in ',goalLbl:'Daily goal',goalMet:'Goal met: ',of:' of ',left:'Forgot to pause?',hint:'Subtract the minutes you didn’t study.',other:'Other',minPh:'Minutes',apply:'Remove minutes',streak:'day streak at goal',best:'best streak',week:'hours this week',total:'hours in total',mon:'Mon',wed:'Wed',fri:'Fri',lessL:'Less',moreL:'More',met:'Goal met, +1 h, +2 h',recd:'Made up',makeup:'Make up missed days',missing:'to make up: ',rule:'Each full hour above your goal pays back one missed hour from the last 7 days.',foot:'Only full hours count. Saved in this browser.',full:'Full hours: ',studied:'Minutes studied: ',goalIs:'Goal: ',paused:'Paused.',done:'Done for today. Hours logged: ',nice:'Nice work!',nothing:'There’s no time to remove yet.',removed:'Minutes removed: ',restored:'Minutes restored.',undo:'Undo',enter:'Enter how many minutes to remove.',logged:'Hour logged: ',blocked:'This browser is blocking storage, so your time won’t be saved.',finished:'You finished for today. Resume if you want more.',lower:'Lower goal',raise:'Raise goal',timer:'Timer',histAria:'Study history'}};
+const tr=k=>L[S.lang][k];
+const word=(n,w)=>n+' '+w+(n===1?'':'s');
+const hw=n=>word(n,tr('hour')),mw=n=>word(n,tr('minute'));
+function load(){try{const v=localStorage.getItem(KEY);if(v)S={...S,...JSON.parse(v)}}catch(e){canSave=false}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}}
+function add(k,ms){S.days[k]=Math.max(0,(S.days[k]||0)+ms);S.goals[k]=S.goals[k]||S.goal}
+function sync(){
+  if(!S.since)return;
+  const now=Date.now();let a=S.since;
+  while(a<now){const e=Math.min(now,new Date(a).setHours(24,0,0,0));add(key(new Date(a)),e-a);a=e}
+  S.since=now;
+}
+function note(text,undo){
+  $('note').textContent=text;
+  if(undo){const b=document.createElement('button');b.textContent=tr('undo');b.onclick=undo;$('note').append(b)}
+}
+function act(fn){load();sync();fn();save();render()}
+function render(){
+  const t=today(),ms=S.days[t]||0,h=hrs(t),s=Math.floor(ms/1000),two=n=>String(n).padStart(2,'0');
+  $('time').textContent=Math.floor(s/3600)+':'+two(Math.floor(s/60)%60)+':'+two(s%60);
+  const into=Math.floor(ms%H/60000);
+  if(S.lang!==shown){shown=S.lang;translate()}
+  
+  [...$('ticks').children].forEach((l,i)=>l.classList.toggle('on',i<into));
+  $('go').textContent=tr(S.since?'pause':ms?'resume':'start');$('go').classList.toggle('pause',!!S.since);
+  $('end').hidden=ms<H;
+  document.title=(S.since?$('time').textContent+' · ':'')+tr('title');
+  $('date').textContent=new Date().toLocaleDateString(S.lang,{weekday:'long',month:'long',day:'numeric'});
+  $('goal').textContent=S.goal+' h';
+  const run=!!S.since,side=document.querySelector('section');side.classList.toggle('running',run);
+  $('dgoal').hidden=false;$('dgoal').textContent=tr('goalIs')+hw(S.goal);
+  $('prog').textContent=h>=S.goal?tr('goalMet')+hw(h)+(h>S.goal?' (+'+(h-S.goal)+' extra)':''):h+tr('of')+hw(S.goal);
+  const next=[t,h,S.goal,S.lang,sel,Math.floor(ms/60000),JSON.stringify(Object.keys(S.days).map(hrs))].join();
+  if(next!==sig){sig=next;history_(t,h)}
+  fit();
+}
+let rec=new Set(),owed={};
+function recover(t){
+  rec=new Set();owed={};
+  const first=Object.keys(S.days).filter(k=>S.days[k]>0).sort()[0]||t;
+  let open=[];
+  for(let k=first;k<=t;k=shift(k,1)){
+    const d=(S.goals[k]||S.goal)-hrs(k);
+    open=open.filter(o=>o.k>=shift(k,-7));
+    if(d>0&&k<t)open.push({k,d});
+    let extra=-d;
+    while(extra>0&&open.length){const o=open[open.length-1],p=Math.min(extra,o.d);o.d-=p;extra-=p;if(!o.d){rec.add(o.k);open.pop()}}
+  }
+  open.forEach(o=>owed[o.k]=o.d);
+  return first;
+}
+function history_(t,h){
+  $('bar').innerHTML=Array.from({length:S.goal},(_,i)=>`<i class="${i<h?'on':''}"></i>`).join('');
+  const first=recover(t),ok=k=>met(k)||rec.has(k);
+  let n=0,d=ok(t)?t:shift(t,-1);while(ok(d)){n++;d=shift(d,-1)}
+  let best=n,run=0;
+  for(let k=first;k<=t;k=shift(k,1)){run=ok(k)?run+1:0;best=Math.max(best,run)}
+  $('streak').textContent=n;$('streak').classList.toggle('off',!n);$('best').textContent=best;
+  const dow=(date(t).getDay()+6)%7,monday=shift(t,-dow);
+  $('week').textContent=Array.from({length:7},(_,i)=>hrs(shift(monday,i))).reduce((a,b)=>a+b);
+  $('total').textContent=Object.keys(S.days).reduce((a,k)=>a+hrs(k),0);
+  const cell=parseFloat(getComputedStyle($('grid')).gridAutoColumns)||18,W=Math.max(4,Math.min(53,Math.floor(($('scroll').clientWidth-2)/(cell+4)))),start=shift(monday,-7*(W-1)),cur=sel||t,focused=$('grid').contains(document.activeElement);
+  let cells='',months='',last=-1;
+  for(let i=0;i<7*W;i++){
+    const k=shift(start,i);
+    if(i%7===0){const m=date(k).getMonth();months+=`<span>${m!==last&&date(k).getDate()<15?date(k).toLocaleDateString(S.lang,{month:'short'}):''}</span>`;if(date(k).getDate()<15)last=m}
+    if(k>t)continue;
+    const v=hrs(k),g=S.goals[k]||S.goal,r=v/g,l=!v?0:v>=g?Math.min(6,4+v-g):r<.34?1:r<.67?2:3;
+    cells+=`<button class="c l${l}${rec.has(k)?' rec':''}${k===cur?' sel':''}" data-k="${k}" tabindex="${k===cur?0:-1}" aria-label="${k}, ${hw(v)}"></button>`;
+  }
+  $('grid').innerHTML=cells;$('months').innerHTML=months;
+  if(focused)$('grid').querySelector('.sel').focus();
+  const due=Object.keys(owed).reverse();
+  $('debt').hidden=!due.length;
+  $('debt').innerHTML='<b>'+tr('makeup')+'</b><br>'+due.map(k=>date(k).toLocaleDateString(S.lang,{weekday:'long',day:'numeric',month:'short'})+', '+tr('missing')+hw(owed[k])).join(' · ');
+}
+$('ticks').innerHTML=Array.from({length:60},(_,i)=>`<line x1="100" y1="5" x2="100" y2="16" transform="rotate(${i*6} 100 100)"/>`).join('');
+$('go').onclick=()=>act(()=>{if(S.since){S.since=null;note('')}else{S.since=Date.now();S.done=null;note('')}});
+$('end').onclick=()=>act(()=>{S.since=null;S.done=today();note(tr('done')+hrs(today())+'. '+tr('nice'))});
+const goalBy=n=>act(()=>{S.goal=Math.min(16,Math.max(1,S.goal+n));if(S.days[today()])S.goals[today()]=S.goal});
+$('less').onclick=()=>goalBy(-1);$('more').onclick=()=>goalBy(1);
+function remove(min){act(()=>{
+  let left=min*60000;const taken=[];
+  for(const k of [today(),shift(today(),-1)]){const x=Math.min(left,S.days[k]||0);if(x){add(k,-x);taken.push([k,x]);left-=x}}
+  const got=Math.round((min*60000-left)/60000);
+  if(!taken.length)return note(tr('nothing'));
+  note(tr('removed')+got+'.',()=>act(()=>{taken.forEach(([k,x])=>add(k,x));note(tr('restored'))}));
+})}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{+b.dataset.m?remove(+b.dataset.m):($('custom').hidden=!$('custom').hidden)});
+$('apply').onclick=()=>{const m=Math.floor(+$('mins').value);if(m>0){remove(m);$('mins').value='';$('custom').hidden=true}else note(tr('enter'))};
+let shown;
+function translate(){
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===S.lang));
+  const label=(e,k)=>e.setAttribute('aria-label',tr(k)),[a,b]=document.querySelectorAll('section');
+  label($('why'),'howT');label($('less'),'lower');label($('more'),'raise');label($('mins'),'apply');label(a,'timer');label(b,'histAria');
+  $('mins').placeholder=tr('minPh');
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>act(()=>{S.lang=b.dataset.lang;note('')}));
+function fit(){const m=document.querySelector('main');m.style.transform='scale('+Math.min(1,(document.body.clientHeight-16)/m.offsetHeight)+')'}
+onresize=()=>{sig='';render()};
+$('open').onclick=()=>$('dlg').showModal();$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('why').onclick=()=>$('info').showModal();$('info').onclick=e=>{if(e.target===$('info')||e.target.id==='close2')$('info').close()};
+let seen;
+function tick(){
+  load();sync();if(S.since)save();
+  const h=hrs(today());
+  if(S.since&&h>seen)note(tr('logged')+h+'.');
+  seen=h;render();
+}
+tick();setInterval(tick,500);
+$('scroll').scrollLeft=$('scroll').scrollWidth;
+if(!canSave)note(tr('blocked'));
+else if(S.done===today())note(tr('finished'));
+</script>
+</body>
+</html>
