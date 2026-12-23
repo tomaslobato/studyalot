@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Study hours</title>
+<title>studyalot</title>
 <meta name="claude:search" content="A study time tracker with a count-up timer, a daily hour goal, a streak and a GitHub-style yearly heatmap. You can pause, finish the day or subtract minutes. Data is saved in your browser. Gray and orange design, in Spanish or English.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&display=swap">
 <style>
@@ -95,12 +95,32 @@ section:first-child>.dial,section:first-child:not(.running)>.dial{grid-area:auto
 dialog{margin:auto;padding:0;border:0;border-radius:20px;width:min(320px,calc(100% - 32px));background:var(--card);color:var(--ink);text-align:center}dialog::backdrop{background:rgba(0,0,0,.55)}dialog .meta{padding:24px}#goal{font-size:2rem;min-width:3ch}#close{width:100%;margin-top:18px;background:var(--blue);border-color:var(--blue);color:var(--on)}
 @media (max-width:820px){section:first-child>.dial,section:first-child:not(.running)>.dial{width:min(70vw,26vh)}section:first-child:not(.running) #time{font-size:min(2.4rem,4.8vh,10vw)}}
 #close2{width:100%;margin-top:18px;background:var(--blue);border-color:var(--blue);color:var(--on)}#info p{margin-top:10px}
+#brand{flex:none;margin:0 0 6px;text-align:center;font-size:.8rem;line-height:18px;color:var(--mute)}main{transform-origin:top center}
+section:first-child.running>.dial{grid-area:auto;grid-column:1/-1}
+@media (max-width:820px){section:first-child.running>.dial{width:min(70vw,26vh)}section:first-child.running #time{font-size:min(2.4rem,4.8vh,10vw)}}
+#note{min-height:0;line-height:18px}#note:empty{display:none}#note button{line-height:22px}
+#go{display:block;text-align:center;--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='7 4 13 16'><path d='M7 4l13 8-13 8z'/></svg>")}
+#go.pause{--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='6 4 12 16'><path d='M6 4h4v16H6zM14 4h4v16h-4z'/></svg>")}
+#go::before{width:.57em;height:.7em;margin-right:.45em;vertical-align:baseline}#go.pause::before{width:.525em}
+@media (max-width:820px){body{padding:8px}#debt{padding:7px 10px;font-size:.85rem;line-height:1.35}.legend{row-gap:2px}main{border-radius:22px}}
+#gear{padding:8px}
+.pick{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}#conf p{margin:16px 0 8px;color:var(--mute)}
+#conf .sw{width:40px;height:40px;padding:0;border-radius:50%;border:2px solid var(--line)}#conf .sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
+#close3{width:100%;margin-top:22px;background:var(--blue);border-color:var(--blue);color:var(--on)}
+:root[data-c=sky]{--blue:#0ea5e9;--on:#04202e;--gold:#0ea5e9}
+:root[data-c=red]{--blue:#d92d2d;--on:#fff;--gold:#e5393b}
+:root[data-c=green]{--blue:#15803d;--on:#fff;--gold:#1f9d4c}
+:root[data-c=violet]{--blue:#7c3aed;--on:#fff;--gold:#8b5cf6}
+:root[data-c=yellow]{--blue:#facc15;--on:#2a2100;--gold:#eab308}
+:root[data-c]:not([data-c=orange]){--g1:color-mix(in srgb,var(--gold) 50%,var(--card));--g3:color-mix(in srgb,var(--gold) 65%,var(--ink))}
+:root:root[data-c=white]{color-scheme:dark;--bg:#121214;--card:#1e1e21;--ink:#f4f4f5;--mute:#a8a9b0;--line:#3a3b40;--e:#2c2d31;--l1:#3c3d43;--l2:#505158;--l3:#696a72;--blue:#fff;--on:#1a1a1c;--gold:#d4d4d8;--g1:#98989f;--g3:#fff}
 </style>
 </head>
 <body>
+<p id="brand">studyalot</p>
 <main>
 <section aria-label="Timer">
-  <div class="row between"><div><h1 data-t="today"></h1><span class="mute" id="date"></span></div><div class="row lang" role="group" aria-label="Idioma / Language"><button data-lang="es">ES</button><button data-lang="en">EN</button></div></div>
+  <div class="row between"><div><h1 data-t="today"></h1><span class="mute" id="date"></span></div><button id="gear" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><dialog id="conf"><div class="meta"><b data-t="settings"></b><p data-t="langL"></p><div class="pick lang"><button data-lang="es" lang="es">Español</button><button data-lang="en" lang="en">English</button></div><p data-t="colorL"></p><div class="pick"><button class="sw" data-color="white" style="background:#fff"></button><button class="sw" data-color="orange" style="background:#f97316"></button><button class="sw" data-color="sky" style="background:#0ea5e9"></button><button class="sw" data-color="red" style="background:#d92d2d"></button><button class="sw" data-color="green" style="background:#15803d"></button><button class="sw" data-color="violet" style="background:#7c3aed"></button><button class="sw" data-color="yellow" style="background:#facc15"></button></div><button id="close3" data-t="ok"></button></div></dialog></div>
   <div class="dial"><svg viewBox="0 0 200 200" aria-hidden="true" id="ticks"></svg>
     <div><small id="dgoal" hidden></small><span id="time">0:00:00</span></div></div>
   <div class="fix"><b data-t="left"></b>
@@ -140,8 +160,8 @@ const today=()=>key(new Date());
 const hrs=k=>Math.floor((S.days[k]||0)/H);
 const met=k=>hrs(k)>=(S.goals[k]||S.goal);
 const L={
-es:{howT:'Cómo funciona la racha',how:'Suma 1 por cada día seguido en que cumples tu meta. Si fallas un día, puedes recuperarlo con horas extra en los 7 días siguientes.',ok:'Listo',title:'Horas de estudio',today:'Hoy',history:'Tus horas de estudio',finish:'Terminar por hoy',start:'Empezar a estudiar',pause:'Pausar',resume:'Reanudar',hour:'hora',minute:'minuto',next:'Próxima hora en ',goalLbl:'Meta diaria',goalMet:'Meta cumplida: ',of:' de ',left:'¿Olvidaste pausar?',hint:'Resta los minutos que no estudiaste.',other:'Otro',minPh:'Minutos',apply:'Restar minutos',streak:'días de racha cumpliendo la meta',best:'mejor racha',week:'horas esta semana',total:'horas en total',mon:'lun',wed:'mié',fri:'vie',lessL:'Menos',moreL:'Más',met:'Meta cumplida, +1 h, +2 h',recd:'Recuperado',makeup:'Recupera tus días',missing:'por recuperar: ',rule:'Cada hora extra sobre tu meta paga una hora pendiente de los últimos 7 días.',foot:'Solo cuentan las horas completas. Se guarda en este navegador.',full:'Horas completas: ',studied:'Minutos estudiados: ',goalIs:'Meta: ',paused:'En pausa.',done:'Listo por hoy. Horas registradas: ',nice:'¡Buen trabajo!',nothing:'Todavía no hay tiempo para restar.',removed:'Minutos restados: ',restored:'Minutos recuperados.',undo:'Deshacer',enter:'Escribe cuántos minutos restar.',logged:'Hora registrada: ',blocked:'Este navegador bloquea el almacenamiento, así que tu tiempo no se guardará.',finished:'Ya terminaste por hoy. Reanuda si quieres estudiar más.',lower:'Bajar meta',raise:'Subir meta',timer:'Cronómetro',histAria:'Historial de estudio'},
-en:{howT:'How the streak works',how:'It adds 1 for each day in a row you meet your goal. If you miss a day, you can make it up with extra hours within the next 7 days.',ok:'Done',title:'Study hours',today:'Today',history:'Your study hours',finish:'Finish for today',start:'Start studying',pause:'Pause',resume:'Resume',hour:'hour',minute:'minute',next:'Next hour in ',goalLbl:'Daily goal',goalMet:'Goal met: ',of:' of ',left:'Forgot to pause?',hint:'Subtract the minutes you didn’t study.',other:'Other',minPh:'Minutes',apply:'Remove minutes',streak:'day streak at goal',best:'best streak',week:'hours this week',total:'hours in total',mon:'Mon',wed:'Wed',fri:'Fri',lessL:'Less',moreL:'More',met:'Goal met, +1 h, +2 h',recd:'Made up',makeup:'Make up missed days',missing:'to make up: ',rule:'Each full hour above your goal pays back one missed hour from the last 7 days.',foot:'Only full hours count. Saved in this browser.',full:'Full hours: ',studied:'Minutes studied: ',goalIs:'Goal: ',paused:'Paused.',done:'Done for today. Hours logged: ',nice:'Nice work!',nothing:'There’s no time to remove yet.',removed:'Minutes removed: ',restored:'Minutes restored.',undo:'Undo',enter:'Enter how many minutes to remove.',logged:'Hour logged: ',blocked:'This browser is blocking storage, so your time won’t be saved.',finished:'You finished for today. Resume if you want more.',lower:'Lower goal',raise:'Raise goal',timer:'Timer',histAria:'Study history'}};
+es:{settings:'Configuración',langL:'Idioma',colorL:'Color',colors:{white:'Blanco',orange:'Naranja',sky:'Azul celeste',red:'Rojo',green:'Verde',violet:'Violeta',yellow:'Amarillo'},howT:'Cómo funciona la racha',how:'Suma 1 por cada día seguido en que cumples tu meta. Si fallas un día, puedes recuperarlo con horas extra en los 7 días siguientes.',ok:'Listo',title:'studyalot',today:'Hoy',history:'Tus horas de estudio',finish:'Terminar por hoy',start:'Empezar a estudiar',pause:'Pausar',resume:'Reanudar',hour:'hora',minute:'minuto',next:'Próxima hora en ',goalLbl:'Meta diaria',goalMet:'Meta cumplida: ',of:' de ',left:'¿Olvidaste pausar?',hint:'Resta los minutos que no estudiaste.',other:'Otro',minPh:'Minutos',apply:'Restar minutos',streak:'días de racha cumpliendo la meta',best:'mejor racha',week:'horas esta semana',total:'horas en total',mon:'lun',wed:'mié',fri:'vie',lessL:'Menos',moreL:'Más',met:'Meta cumplida, +1 h, +2 h',recd:'Recuperado',makeup:'Recupera tus días',missing:'por recuperar: ',rule:'Cada hora extra sobre tu meta paga una hora pendiente de los últimos 7 días.',foot:'Solo cuentan las horas completas. Se guarda en este navegador.',full:'Horas completas: ',studied:'Minutos estudiados: ',goalIs:'Meta: ',paused:'En pausa.',done:'Listo por hoy. Horas registradas: ',nice:'¡Buen trabajo!',nothing:'Todavía no hay tiempo para restar.',removed:'Minutos restados: ',restored:'Minutos recuperados.',undo:'Deshacer',enter:'Escribe cuántos minutos restar.',logged:'Hora registrada: ',blocked:'Este navegador bloquea el almacenamiento, así que tu tiempo no se guardará.',finished:'Ya terminaste por hoy. Reanuda si quieres estudiar más.',lower:'Bajar meta',raise:'Subir meta',timer:'Cronómetro',histAria:'Historial de estudio'},
+en:{settings:'Settings',langL:'Language',colorL:'Color',colors:{white:'White',orange:'Orange',sky:'Sky blue',red:'Red',green:'Green',violet:'Violet',yellow:'Yellow'},howT:'How the streak works',how:'It adds 1 for each day in a row you meet your goal. If you miss a day, you can make it up with extra hours within the next 7 days.',ok:'Done',title:'studyalot',today:'Today',history:'Your study hours',finish:'Finish for today',start:'Start studying',pause:'Pause',resume:'Resume',hour:'hour',minute:'minute',next:'Next hour in ',goalLbl:'Daily goal',goalMet:'Goal met: ',of:' of ',left:'Forgot to pause?',hint:'Subtract the minutes you didn’t study.',other:'Other',minPh:'Minutes',apply:'Remove minutes',streak:'day streak at goal',best:'best streak',week:'hours this week',total:'hours in total',mon:'Mon',wed:'Wed',fri:'Fri',lessL:'Less',moreL:'More',met:'Goal met, +1 h, +2 h',recd:'Made up',makeup:'Make up missed days',missing:'to make up: ',rule:'Each full hour above your goal pays back one missed hour from the last 7 days.',foot:'Only full hours count. Saved in this browser.',full:'Full hours: ',studied:'Minutes studied: ',goalIs:'Goal: ',paused:'Paused.',done:'Done for today. Hours logged: ',nice:'Nice work!',nothing:'There’s no time to remove yet.',removed:'Minutes removed: ',restored:'Minutes restored.',undo:'Undo',enter:'Enter how many minutes to remove.',logged:'Hour logged: ',blocked:'This browser is blocking storage, so your time won’t be saved.',finished:'You finished for today. Resume if you want more.',lower:'Lower goal',raise:'Raise goal',timer:'Timer',histAria:'Study history'}};
 const tr=k=>L[S.lang][k];
 const word=(n,w)=>n+' '+w+(n===1?'':'s');
 const hw=n=>word(n,tr('hour')),mw=n=>word(n,tr('minute'));
@@ -164,6 +184,8 @@ function render(){
   $('time').textContent=Math.floor(s/3600)+':'+two(Math.floor(s/60)%60)+':'+two(s%60);
   const into=Math.floor(ms%H/60000);
   if(S.lang!==shown){shown=S.lang;translate()}
+  const c=S.color||'orange';document.documentElement.dataset.c=c;
+  document.querySelectorAll('[data-color]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.color===c));
   
   [...$('ticks').children].forEach((l,i)=>l.classList.toggle('on',i<into));
   $('go').textContent=tr(S.since?'pause':ms?'resume':'start');$('go').classList.toggle('pause',!!S.since);
@@ -171,12 +193,12 @@ function render(){
   document.title=(S.since?$('time').textContent+' · ':'')+tr('title');
   $('date').textContent=new Date().toLocaleDateString(S.lang,{weekday:'long',month:'long',day:'numeric'});
   $('goal').textContent=S.goal+' h';
-  const run=!!S.since,side=document.querySelector('section');side.classList.toggle('running',run);
+  document.querySelector('section').classList.toggle('running',!!S.since);
   $('dgoal').hidden=false;$('dgoal').textContent=tr('goalIs')+hw(S.goal);
   $('prog').textContent=h>=S.goal?tr('goalMet')+hw(h)+(h>S.goal?' (+'+(h-S.goal)+' extra)':''):h+tr('of')+hw(S.goal);
   const next=[t,h,S.goal,S.lang,sel,Math.floor(ms/60000),JSON.stringify(Object.keys(S.days).map(hrs))].join();
   if(next!==sig){sig=next;history_(t,h)}
-  fit();
+  const cw=$('scroll').clientWidth;fit();if($('scroll').clientWidth!==cw){history_(t,h);fit()}
 }
 let rec=new Set(),owed={};
 function recover(t){
@@ -240,12 +262,27 @@ function translate(){
   const label=(e,k)=>e.setAttribute('aria-label',tr(k)),[a,b]=document.querySelectorAll('section');
   label($('why'),'howT');label($('less'),'lower');label($('more'),'raise');label($('mins'),'apply');label(a,'timer');label(b,'histAria');
   $('mins').placeholder=tr('minPh');
+  label($('gear'),'settings');
+  document.querySelectorAll('[data-color]').forEach(b=>{b.title=tr('colors')[b.dataset.color];b.setAttribute('aria-label',b.title)});
 }
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>act(()=>{S.lang=b.dataset.lang;note('')}));
-function fit(){const m=document.querySelector('main');m.style.transform='scale('+Math.min(1,(document.body.clientHeight-16)/m.offsetHeight)+')'}
+function fit(){
+  const m=document.querySelector('main'),W=document.body.clientWidth-16,H=document.body.clientHeight-40;
+  m.style.width=m.style.maxWidth='';
+  let h=m.offsetHeight,z=Math.min(1,H/h);
+  if(innerWidth<=820&&z<1){
+    m.style.maxWidth='none';
+    for(let i=0;i<3;i++){m.style.width=W/z+'px';h=m.offsetHeight;z=Math.min(1,H/h)}
+    z=Math.min(z,W/m.offsetWidth);
+  }
+  m.style.transform='scale('+z+')';m.style.marginBottom=(z-1)*h+'px';
+}
 onresize=()=>{sig='';render()};
+new ResizeObserver(fit).observe(document.querySelector('main'));
 $('open').onclick=()=>$('dlg').showModal();$('close').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
 $('why').onclick=()=>$('info').showModal();$('info').onclick=e=>{if(e.target===$('info')||e.target.id==='close2')$('info').close()};
+$('gear').onclick=()=>$('conf').showModal();$('conf').onclick=e=>{if(e.target===$('conf')||e.target.id==='close3')$('conf').close()};
+document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>act(()=>{S.color=b.dataset.color}));
 let seen;
 function tick(){
   load();sync();if(S.since)save();
